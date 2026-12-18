@@ -22,32 +22,15 @@ export const ApiStatusProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, []);
 
   const verificarConexao = useCallback(async (): Promise<boolean> => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
     try {
-      const serverURL = SERVER_CFG.SERVER_URL;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4000);
-
-      const res = await fetch(`${serverURL}/api/health`, {
-        method: 'GET',
-        signal: controller.signal,
-      }).catch(async () => {
-        // Se endpoint health não existir, tentar raiz ou status 200/404 da própria API
-        return await fetch(serverURL, { method: 'GET', signal: controller.signal });
-      });
-
-      clearTimeout(timeoutId);
-
-      // Qualquer resposta HTTP válida (mesmo 404/401) indica que o servidor backend está online
-      if (res && res.status) {
-        marcarOnline();
-        return true;
-      }
+      const resposta = await fetch(SERVER_CFG.SERVER_URL + '/api/health', {signal:controller.signal,cache:'no-store'});
+      if (resposta.ok) { marcarOnline(); return true; }
     } catch {
-      marcarOffline();
-      return false;
-    }
-    marcarOffline();
-    return false;
+      // Mantém a indicação offline até receber uma resposta válida.
+    } finally { clearTimeout(timeout); }
+    marcarOffline(); return false;
   }, [marcarOnline, marcarOffline]);
 
   useEffect(() => {

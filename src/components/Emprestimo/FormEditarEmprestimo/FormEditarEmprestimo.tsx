@@ -62,7 +62,7 @@ function FormEditarEmprestimo() {
     forma_pagamento: "",
   });
 
-  const [valorParcela, setValorParcela] = useState(0);
+
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -88,7 +88,6 @@ function FormEditarEmprestimo() {
           status_emprestimo: emp.status_emprestimo ?? true,
           forma_pagamento: emp.forma_pagamento ?? "",
         });
-        setValorParcela(emp.valor_parcela ?? 0);
       } catch {
         setErro("Erro ao carregar empréstimo.");
       } finally {
@@ -98,15 +97,7 @@ function FormEditarEmprestimo() {
     carregar();
   }, [id]);
 
-  useEffect(() => {
-    if (formData.valor_emprestimo > 0 && formData.num_parcelas > 0 && formData.juros >= 0) {
-      const resultado =
-        formData.tipo_juros === "simples"
-          ? Juros.calcularSimples(formData.valor_emprestimo, formData.juros, formData.num_parcelas)
-          : Juros.calcularCompostos(formData.valor_emprestimo, formData.juros, formData.num_parcelas);
-      setValorParcela(resultado.valorParcela);
-    }
-  }, [formData.valor_emprestimo, formData.num_parcelas, formData.tipo_juros, formData.juros]);
+  const { valorParcela, ultimaParcela } = Juros.preverParcelas(formData.valor_emprestimo, formData.juros, formData.num_parcelas, formData.tipo_juros);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
@@ -125,11 +116,10 @@ function FormEditarEmprestimo() {
       id_cliente: formData.id_cliente,
       valor_emprestimo: formData.valor_emprestimo,
       num_parcelas: formData.num_parcelas,
-      valor_parcela: valorParcela,
       tipo_juros: formData.tipo_juros,
       juros: formData.juros,
-      data_emprestimo: new Date(formData.data_emprestimo),
-      data_devolucao: formData.data_devolucao ? new Date(formData.data_devolucao) : undefined,
+      data_emprestimo: new Date(formData.data_emprestimo + 'T12:00:00'),
+      data_devolucao: formData.data_devolucao ? new Date(formData.data_devolucao + 'T12:00:00') : undefined,
       status_emprestimo: formData.status_emprestimo,
       forma_pagamento: formData.forma_pagamento || undefined,
     };
@@ -173,11 +163,11 @@ function FormEditarEmprestimo() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+    <div className="max-w-3xl mx-auto space-y-6">
       {/* HEADER */}
       <div className="flex items-center gap-3">
         <button
-          onClick={() => navigate("/emprestimos")}
+          aria-label="Voltar" onClick={() => navigate("/emprestimos")}
           className="p-2.5 rounded-xl hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft size={20} />
@@ -198,13 +188,13 @@ function FormEditarEmprestimo() {
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+                <label htmlFor="id_cliente" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                   ID do Cliente *
                 </label>
                 <input
                   type="number"
                   inputMode="numeric"
-                  name="id_cliente"
+                  id="id_cliente" name="id_cliente"
                   min={1}
                   required
                   value={formData.id_cliente || ""}
@@ -214,13 +204,13 @@ function FormEditarEmprestimo() {
               </div>
 
               <div>
-                <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+                <label htmlFor="valor_emprestimo" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                   Valor do Empréstimo (R$) *
                 </label>
                 <input
                   type="number"
                   inputMode="decimal"
-                  name="valor_emprestimo"
+                  id="valor_emprestimo" name="valor_emprestimo"
                   step="0.01"
                   min={0}
                   required
@@ -231,13 +221,13 @@ function FormEditarEmprestimo() {
               </div>
 
               <div>
-                <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+                <label htmlFor="num_parcelas" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                   Número de Parcelas *
                 </label>
                 <input
                   type="number"
                   inputMode="numeric"
-                  name="num_parcelas"
+                  id="num_parcelas" name="num_parcelas"
                   min={1}
                   required
                   value={formData.num_parcelas}
@@ -263,11 +253,11 @@ function FormEditarEmprestimo() {
               </div>
 
               <div>
-                <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+                <label htmlFor="tipo_juros" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                   Tipo de Juros
                 </label>
                 <select
-                  name="tipo_juros"
+                  id="tipo_juros" name="tipo_juros"
                   value={formData.tipo_juros}
                   onChange={handleChange}
                   className="w-full px-4 py-3 text-base bg-input-background border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
@@ -278,13 +268,13 @@ function FormEditarEmprestimo() {
               </div>
 
               <div>
-                <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+                <label htmlFor="juros" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                   Taxa de Juros (% ao mês) *
                 </label>
                 <input
                   type="number"
                   inputMode="decimal"
-                  name="juros"
+                  id="juros" name="juros"
                   step="0.01"
                   min={0}
                   required
@@ -312,8 +302,9 @@ function FormEditarEmprestimo() {
 
               <div className="flex items-end">
                 <div className="w-full bg-primary/5 border border-primary/20 rounded-xl px-4 py-3">
-                  <p className="text-xs text-muted-foreground font-semibold">Valor por parcela (calculado)</p>
+                  <p className="text-xs text-muted-foreground font-semibold">Valor estimado por parcela</p>
                   <p className="text-xl font-extrabold text-foreground mt-0.5">{formatarMoeda(valorParcela)}</p>
+                {ultimaParcela !== valorParcela && <p className="text-xs text-muted-foreground">Última parcela de {formatarMoeda(ultimaParcela)}</p>}
                 </div>
               </div>
             </div>
@@ -327,12 +318,12 @@ function FormEditarEmprestimo() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+              <label htmlFor="data_emprestimo" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                 Data do Empréstimo
               </label>
               <input
                 type="date"
-                name="data_emprestimo"
+                id="data_emprestimo" name="data_emprestimo"
                 value={formData.data_emprestimo}
                 onChange={handleChange}
                 required
@@ -340,12 +331,12 @@ function FormEditarEmprestimo() {
               />
             </div>
             <div>
-              <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+              <label htmlFor="data_devolucao" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                 Data de Devolução
               </label>
               <input
                 type="date"
-                name="data_devolucao"
+                id="data_devolucao" name="data_devolucao"
                 value={formData.data_devolucao}
                 onChange={handleChange}
                 className="w-full px-4 py-3 text-base bg-input-background border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"

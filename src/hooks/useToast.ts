@@ -44,24 +44,23 @@ export function useToast() {
    * Executa uma promise com feedback de loading, sucesso e erro
    * O erro pode ser uma string ou uma funcao que retorna string
    */
-  const promise = <T,>(
-    promiseFn: Promise<T>,
-    messages: {
-      loading: string;
-      success: string;
-      error: string | ((err: any) => string);
+  const promise = async (
+    operacao: Promise<boolean>,
+    messages: { loading: string; success: string; error: string | ((erro?: Error) => string) }
+  ): Promise<boolean> => {
+    const id = toast.loading(messages.loading);
+    let erro: Error | undefined;
+    try {
+      if (await operacao) {
+        toast.success(messages.success, { id });
+        return true;
+      }
+    } catch (causa) {
+      if (causa instanceof Error) erro = causa;
     }
-  ) => {
-    return toast.promise(promiseFn, {
-      loading: messages.loading,
-      success: messages.success,
-      error: (err) => {
-        if (typeof messages.error === 'function') {
-          return messages.error(err);
-        }
-        return messages.error;
-      },
-    });
+    const mensagem = typeof messages.error === 'function' ? messages.error(erro) : messages.error;
+    toast.error(mensagem, { id });
+    return false;
   };
 
   return {

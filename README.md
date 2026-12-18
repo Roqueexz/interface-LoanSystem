@@ -71,3 +71,7 @@ export default defineConfig([
   },
 ])
 ```
+
+## Instalação no Android
+
+Consulte o [guia de instalação e teste por USB](./ANDROID.md).

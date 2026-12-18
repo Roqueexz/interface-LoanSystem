@@ -7,15 +7,12 @@ import {
   User,
   Phone,
   MapPin,
-  Sparkles,
-  CheckCircle2,
 } from "lucide-react";
 
 import ClienteRequests from "../../../fetch/ClienteRequests";
 import type ClienteDTO from "../../../interface/ClienteDTO";
 import { useToast } from "../../../hooks/useToast";
 import { SkeletonDetalhes } from "../../../ui/Skeleton";
-import Avatar from "../../shared/Avatar/Avatar";
 
 const ESTADOS_POPULARES = ["SP", "RJ", "MG", "PR", "RS", "SC", "BA", "PE", "CE", "GO", "DF", "ES"];
 
@@ -113,23 +110,19 @@ function FormEditarCliente() {
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <div className="max-w-3xl mx-auto space-y-6">
         <SkeletonDetalhes />
       </div>
     );
   }
 
-  const nomeCompleto = `${formData.nome_cliente} ${formData.sobrenome_cliente}`.trim();
-  const iniciais = (
-    `${formData.nome_cliente?.[0] || ""}${formData.sobrenome_cliente?.[0] || ""}` || "EC"
-  ).toUpperCase();
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+    <div className="max-w-3xl mx-auto space-y-6">
       {/* HEADER */}
       <div className="flex items-center gap-3">
         <button
-          onClick={() => navigate("/clientes")}
+          aria-label="Voltar" onClick={() => navigate("/clientes")}
           className="p-2.5 rounded-xl hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft size={20} />
@@ -142,59 +135,23 @@ function FormEditarCliente() {
         </div>
       </div>
 
-      {/* LIVE CARD PREVIEW */}
-      <div className="bg-gradient-to-r from-amber-500/10 via-primary/5 to-indigo-500/10 border border-amber-500/20 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-        <div className="flex items-center justify-between text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
-          <span className="flex items-center gap-1.5">
-            <Sparkles size={14} /> Cartão Atualizado
-          </span>
-          <span className="text-[10px] bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-            Edição # {id}
-          </span>
-        </div>
-
-        <div className="bg-card border border-border rounded-xl p-4 flex items-center justify-between gap-4 shadow-sm">
-          <div className="flex items-center gap-3 min-w-0">
-            <Avatar initials={iniciais} size="md" />
-            <div className="min-w-0">
-              <h3 className="font-bold text-foreground text-base truncate">
-                {nomeCompleto || "Nome do Cliente"}
-              </h3>
-              <p className="text-xs text-muted-foreground truncate mt-0.5 flex items-center gap-2">
-                <span>{formData.telefone || "(00) 00000-0000"}</span>
-                {(formData.cidade || formData.estado) && (
-                  <>
-                    <span>•</span>
-                    <span>
-                      {formData.cidade || "Cidade"}
-                      {formData.estado ? ` - ${formData.estado}` : ""}
-                    </span>
-                  </>
-                )}
-              </p>
-            </div>
-          </div>
-          <CheckCircle2 className="text-emerald-500 shrink-0" size={20} />
-        </div>
-      </div>
-
       {/* FORMULARIO */}
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* SECTION 1: DADOS PESSOAIS */}
         <div className="bg-card rounded-2xl shadow-sm border border-border p-5 sm:p-6 space-y-5">
           <h2 className="text-base font-bold text-foreground pb-3 border-b border-border flex items-center gap-2">
-            <User size={18} className="text-primary" /> 1. Dados Pessoais
+            <User size={18} className="text-primary" /> Dados Pessoais
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+              <label htmlFor="nome_cliente" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                 Nome *
               </label>
               <input
                 type="text"
                 required
-                name="nome_cliente"
+                id="nome_cliente" name="nome_cliente"
                 value={formData.nome_cliente}
                 onChange={handleChange}
                 className="w-full px-4 py-3 text-base bg-input-background border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
@@ -203,13 +160,13 @@ function FormEditarCliente() {
             </div>
 
             <div>
-              <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+              <label htmlFor="sobrenome_cliente" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                 Sobrenome *
               </label>
               <input
                 type="text"
                 required
-                name="sobrenome_cliente"
+                id="sobrenome_cliente" name="sobrenome_cliente"
                 value={formData.sobrenome_cliente}
                 onChange={handleChange}
                 className="w-full px-4 py-3 text-base bg-input-background border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
@@ -222,18 +179,18 @@ function FormEditarCliente() {
         {/* SECTION 2: CONTATO */}
         <div className="bg-card rounded-2xl shadow-sm border border-border p-5 sm:p-6 space-y-5">
           <h2 className="text-base font-bold text-foreground pb-3 border-b border-border flex items-center gap-2">
-            <Phone size={18} className="text-primary" /> 2. Contato & WhatsApp
+            <Phone size={18} className="text-primary" /> Contato & WhatsApp
           </h2>
 
           <div>
-            <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+            <label htmlFor="telefone" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
               Telefone / Celular (WhatsApp) *
             </label>
             <input
               type="text"
               inputMode="tel"
               required
-              name="telefone"
+              id="telefone" name="telefone"
               value={formData.telefone}
               onChange={handleChange}
               className="w-full px-4 py-3 text-base bg-input-background border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all font-medium"
@@ -246,18 +203,18 @@ function FormEditarCliente() {
         {/* SECTION 3: LOCALIZACAO */}
         <div className="bg-card rounded-2xl shadow-sm border border-border p-5 sm:p-6 space-y-5">
           <h2 className="text-base font-bold text-foreground pb-3 border-b border-border flex items-center gap-2">
-            <MapPin size={18} className="text-primary" /> 3. Localização
+            <MapPin size={18} className="text-primary" /> Localização
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+              <label htmlFor="cidade" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                 Cidade *
               </label>
               <input
                 type="text"
                 required
-                name="cidade"
+                id="cidade" name="cidade"
                 value={formData.cidade}
                 onChange={handleChange}
                 className="w-full px-4 py-3 text-base bg-input-background border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
@@ -266,13 +223,13 @@ function FormEditarCliente() {
             </div>
 
             <div>
-              <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+              <label htmlFor="estado" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                 Estado (UF) *
               </label>
               <input
                 type="text"
                 required
-                name="estado"
+                id="estado" name="estado"
                 value={formData.estado}
                 onChange={handleChange}
                 className="w-full px-4 py-3 text-base bg-input-background border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all uppercase font-bold tracking-wider"

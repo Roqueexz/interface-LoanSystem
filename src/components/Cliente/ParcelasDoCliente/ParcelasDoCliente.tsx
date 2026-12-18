@@ -1,68 +1,21 @@
-import { useEffect, useState } from "react";
-import EmprestimoRequests from "../../../fetch/EmprestimoRequests";
+import { useState } from "react";
+import type ResumoClienteDTO from "../../../interface/ResumoClienteDTO";
+import { moeda } from "../../../hooks/useAgenda";
 import ParcelaRequests from "../../../fetch/ParcelaRequests";
 import type ParcelaDTO from "../../../interface/ParcelaDTO";
 import { useToast } from "../../../hooks/useToast";
 
-interface EmprestimoComParcelas {
-  id_emprestimo: number;
-  valor_emprestimo: number;
-  parcelas: ParcelaDTO[];
-}
-
 interface Props {
-  id_cliente: number;
+  emprestimos: ResumoClienteDTO['emprestimos'];
   onRefresh: () => void;
 }
-
-function ParcelasDoCliente({ id_cliente, onRefresh }: Props) {
+function ParcelasDoCliente({emprestimos,onRefresh}: Props) {
   const toast = useToast();
-  const [emprestimos, setEmprestimos] = useState<EmprestimoComParcelas[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [erro, setErro] = useState("");
-
-  async function carregarDados() {
-    setLoading(true);
-    setErro("");
-
-    try {
-      const lista = await EmprestimoRequests.obterListaDeEmprestimos();
-
-      if (!lista) {
-        setErro("Erro ao carregar emprestimos.");
-        setLoading(false);
-        return;
-      }
-
-      const filtrados = lista.filter(
-        (emp: any) => emp.id_cliente === id_cliente
-      );
-
-      const emprestimosComParcelas: EmprestimoComParcelas[] = [];
-
-      for (const emp of filtrados) {
-        const parcelas = await ParcelaRequests.listarPorEmprestimo(emp.id_emprestimo!);
-        emprestimosComParcelas.push({
-          id_emprestimo: emp.id_emprestimo!,
-          valor_emprestimo: emp.valor_emprestimo,
-          parcelas: parcelas || [],
-        });
-      }
-
-      setEmprestimos(emprestimosComParcelas);
-    } catch (err) {
-      console.error(err);
-      setErro("Erro inesperado ao carregar parcelas.");
-    }
-
-    setLoading(false);
-  }
-
-  useEffect(() => {
-    carregarDados();
-  }, [id_cliente]);
+  const [ocupado, setOcupado] = useState(false);
 
   async function marcarComoPaga(id_parcela: number) {
+    if (ocupado) return;
+    setOcupado(true);
     const sucesso = await toast.promise(
       ParcelaRequests.pagar(id_parcela),
       {
@@ -77,13 +30,15 @@ function ParcelasDoCliente({ id_cliente, onRefresh }: Props) {
       }
     );
 
+    setOcupado(false);
     if (sucesso) {
-      await carregarDados();
       onRefresh();
     }
   }
 
   async function desfazerPagamento(id_parcela: number) {
+    if (ocupado) return;
+    setOcupado(true);
     const sucesso = await toast.promise(
       ParcelaRequests.desfazerPagamento(id_parcela),
       {
@@ -98,8 +53,8 @@ function ParcelasDoCliente({ id_cliente, onRefresh }: Props) {
       }
     );
 
+    setOcupado(false);
     if (sucesso) {
-      await carregarDados();
       onRefresh();
     }
   }
@@ -119,16 +74,9 @@ function ParcelasDoCliente({ id_cliente, onRefresh }: Props) {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-bold text-foreground">Parcelas</h2>
-        <span className="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full font-medium">
-          Controle financeiro
-        </span>
       </div>
 
-      {loading && <p className="text-muted-foreground">Carregando parcelas...</p>}
-      {erro && <p className="text-red-500 dark:text-red-400">{erro}</p>}
-
-      {!loading &&
-        emprestimos.map((emp) => (
+      {emprestimos.map((emp) => (
           <div
             key={emp.id_emprestimo}
             className="bg-card border border-border rounded-xl p-4 space-y-3 shadow-sm hover:shadow-md transition-all duration-200"
@@ -138,7 +86,7 @@ function ParcelasDoCliente({ id_cliente, onRefresh }: Props) {
                 Empréstimo #{emp.id_emprestimo}
               </h3>
               <span className="text-sm text-muted-foreground">
-                R$ {Number(emp.valor_emprestimo).toFixed(2)}
+                {moeda(emp.valor_emprestimo)}
               </span>
             </div>
 
@@ -147,7 +95,7 @@ function ParcelasDoCliente({ id_cliente, onRefresh }: Props) {
                 emp.parcelas.map((p) => (
                   <div
                     key={p.id_parcela}
-                    className="flex justify-between items-center bg-muted/30 p-3 rounded-lg hover:bg-muted/50 transition-all"
+                    className="flex flex-wrap gap-2 justify-between items-center bg-muted/30 p-3 rounded-lg hover:bg-muted/50 transition-all"
                   >
                     <div>
                       <p className="text-sm font-medium text-foreground">
@@ -170,15 +118,17 @@ function ParcelasDoCliente({ id_cliente, onRefresh }: Props) {
 
                       {p.status_parcela !== "PAGA" ? (
                         <button
+                          disabled={ocupado}
                           onClick={() => marcarComoPaga(p.id_parcela)}
-                          className="text-xs bg-primary text-primary-foreground hover:opacity-90 px-3 py-1 rounded-lg font-medium transition-all"
+                          className="min-h-11 text-xs bg-primary text-primary-foreground hover:opacity-90 px-3 py-1 rounded-lg font-medium transition-all"
                         >
                           Dar baixa
                         </button>
                       ) : (
                         <button
+                          disabled={ocupado}
                           onClick={() => desfazerPagamento(p.id_parcela)}
-                          className="text-xs bg-red-100 dark:bg-red-500/10 text-red-700 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-500/20 px-3 py-1 rounded-lg font-medium transition-all"
+                          className="min-h-11 text-xs bg-red-100 dark:bg-red-500/10 text-red-700 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-500/20 px-3 py-1 rounded-lg font-medium transition-all"
                         >
                           Desfazer
                         </button>
@@ -193,7 +143,7 @@ function ParcelasDoCliente({ id_cliente, onRefresh }: Props) {
           </div>
         ))}
 
-      {!loading && emprestimos.length === 0 && (
+      {emprestimos.length === 0 && (
         <p className="text-muted-foreground">Nenhum empréstimo encontrado para este cliente.</p>
       )}
     </div>

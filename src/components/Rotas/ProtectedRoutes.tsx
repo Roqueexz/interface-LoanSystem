@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 
 interface ProtectedRouteProps {
   isAuth: boolean;
@@ -20,8 +20,9 @@ function ProtectedRoute({
   isAuth,
   children,
 }: ProtectedRouteProps): JSX.Element {
+  const { pathname, search, hash } = useLocation();
   if (!isAuth) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace state={{ retorno: pathname + search + hash }} />;
   }
 
   return <>{children}</>;
