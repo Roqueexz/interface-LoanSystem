@@ -55,7 +55,7 @@ function formatarDataHora(iso: string | Date) {
 function corDotAtividade(tipo: string) {
   const cores: Record<string, string> = {
     cliente: "bg-violet-500",
-    emprestimo: "bg-indigo-500",
+    emprestimo: "bg-teal-500",
     recebimento: "bg-emerald-500",
     saida: "bg-rose-500",
   };
@@ -131,12 +131,10 @@ function ModalEditarPerfil({ usuario, onClose, onSalvo }: ModalEditarPerfilProps
 
         <div className="space-y-3">
           <div>
-            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">
-              Nome Completo
-            </label>
+            <label htmlFor="perfil-nome" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">Nome Completo</label>
             <div className="relative">
               <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input
+              <input id="perfil-nome"
                 type="text"
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
@@ -147,12 +145,10 @@ function ModalEditarPerfil({ usuario, onClose, onSalvo }: ModalEditarPerfilProps
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">
-              E-mail
-            </label>
+            <label htmlFor="perfil-email" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">E-mail</label>
             <div className="relative">
               <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input
+              <input id="perfil-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -173,7 +169,7 @@ function ModalEditarPerfil({ usuario, onClose, onSalvo }: ModalEditarPerfilProps
           <button
             onClick={salvar}
             disabled={carregando}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary/90 disabled:opacity-60 transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-60 transition-colors"
           >
             {carregando ? (
               <RefreshCw size={14} className="animate-spin" />
@@ -244,15 +240,14 @@ function ModalAlterarSenha({ onClose }: ModalAlterarSenhaProps) {
             { label: "Senha Atual", value: senhaAtual, onChange: setSenhaAtual, placeholder: "••••••••" },
             { label: "Nova Senha", value: novaSenha, onChange: setNovaSenha, placeholder: "Mínimo 6 caracteres" },
             { label: "Confirmar Nova Senha", value: confirmacaoSenha, onChange: setConfirmacaoSenha, placeholder: "Repita a nova senha" },
-          ].map(({ label, value, onChange, placeholder }) => (
+          ].map(({ label, value, onChange, placeholder }, index) => (
             <div key={label}>
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">
-                {label}
+              <label htmlFor={"senha-"+index} className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">{label}
               </label>
               <div className="relative">
                 <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
-                  type="password"
+                  id={"senha-"+index} type="password"
                   value={value}
                   onChange={(e) => onChange(e.target.value)}
                   placeholder={placeholder}
@@ -273,7 +268,7 @@ function ModalAlterarSenha({ onClose }: ModalAlterarSenhaProps) {
           <button
             onClick={salvar}
             disabled={carregando}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary/90 disabled:opacity-60 transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-60 transition-colors"
           >
             {carregando ? <RefreshCw size={14} className="animate-spin" /> : <Lock size={14} />}
             Alterar
@@ -361,7 +356,7 @@ function PerfilUsuario() {
 
   if (carregando) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-5 animate-pulse">
+      <div className="max-w-3xl mx-auto space-y-5 animate-pulse">
         <div className="bg-card rounded-2xl border border-border overflow-hidden">
           <div className="h-28 bg-muted" />
           <div className="px-6 pb-6 mt-4 space-y-3">
@@ -379,12 +374,12 @@ function PerfilUsuario() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-5">
+    <div className="max-w-3xl mx-auto space-y-5">
 
       {/* Profile header card */}
       <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
         {/* Banner */}
-        <div className="h-28 relative" style={{ background: "linear-gradient(135deg, #4338ca 0%, #4f46e5 50%, #6366f1 100%)" }}>
+        <div className="h-28 relative" style={{ background: "linear-gradient(115deg, #102638, #1c514c)" }}>
           <div className="absolute inset-0 opacity-20"
             style={{ backgroundImage: "radial-gradient(circle at 70% 50%, rgba(255,255,255,0.3) 0%, transparent 50%)" }} />
         </div>

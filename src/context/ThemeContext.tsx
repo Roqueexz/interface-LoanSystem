@@ -22,7 +22,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem('theme', theme);
     document.documentElement.className = theme;
-    document.documentElement.style.backgroundColor = theme === 'dark' ? '#0b111e' : '#f8fafc';
   }, [theme]);
 
   const toggleTheme = () => {

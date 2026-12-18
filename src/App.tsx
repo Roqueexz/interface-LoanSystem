@@ -1,6 +1,6 @@
 import "./App.css";
 import { useState, Suspense, lazy } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 
 import ProtectedRoute from "./components/Rotas/ProtectedRoutes";
@@ -68,13 +68,7 @@ function App() {
           {/* LOGIN PÚBLICO */}
           <Route
             path={APP_ROUTES.ROUTE_LOGIN}
-            element={
-              isAuth ? (
-                <Navigate to={APP_ROUTES.ROUTE_INICIO} replace />
-              ) : (
-                <PLogin onLoginSuccess={handleLoginSuccess} />
-              )
-            }
+            element={<PLogin autenticado={isAuth} onLoginSuccess={handleLoginSuccess} />}
           />
 
           {/* INÍCIO / DASHBOARD AUTENTICADO */}

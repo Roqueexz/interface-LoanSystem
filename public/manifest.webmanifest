@@ -4,8 +4,8 @@
   "description": "Cofre físico e acompanhamento de recebimentos.",
   "start_url": "/inicio",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#0f172a",
+  "background_color": "#102638",
+  "theme_color": "#102638",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -18,6 +18,19 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "id": "/inicio",
+  "lang": "pt-BR",
+  "scope": "/",
+  "shortcuts": [
+    {
+      "name": "Cofre físico",
+      "url": "/caixa"
+    },
+    {
+      "name": "Agenda de recebimentos",
+      "url": "/calendario"
     }
   ]
 }

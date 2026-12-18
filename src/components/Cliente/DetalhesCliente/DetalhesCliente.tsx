@@ -111,7 +111,7 @@ function DetalhesCliente({ id_cliente }: Props) {
   }
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
+    <div className="max-w-5xl mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
@@ -126,8 +126,7 @@ function DetalhesCliente({ id_cliente }: Props) {
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => navigate(`/emprestimos/novo?clienteId=${id_cliente}`)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-white shadow-md hover:opacity-95 transition-all text-sm"
-            style={{ background: "linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)" }}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold bg-primary text-primary-foreground shadow-md hover:opacity-95 transition-all text-sm"
           >
             <Plus size={16} />
             Novo Empréstimo
@@ -148,7 +147,7 @@ function DetalhesCliente({ id_cliente }: Props) {
 
           <button
             onClick={() => navigate(`/editar-cliente/${id_cliente}`)}
-            className="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white px-4 py-2.5 rounded-xl font-semibold transition-all text-sm"
+            className="flex items-center gap-2 bg-muted hover:bg-accent text-foreground px-4 py-2.5 rounded-xl font-semibold transition-all text-sm"
           >
             <Pencil size={16} />
             Editar
@@ -222,8 +221,7 @@ function DetalhesCliente({ id_cliente }: Props) {
       )}
 
       {/* Parcelas do Cliente */}
-      <ParcelasDoCliente 
-        id_cliente={id_cliente} 
+      <ParcelasDoCliente emprestimos={resumo?.emprestimos ?? []}
         onRefresh={handleRefresh}
       />
 

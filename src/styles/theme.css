@@ -1,19 +1,14 @@
-/* ============================================
-   TEMA - LOANSYSTEM
-   Paleta Dark Premium do Figma
-   ============================================ */
-
-/* Modo Claro (Padrão) */
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  color-scheme: light;
+  --background: #f4f7f6;
+  --foreground: #142e38;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #142e38;
   --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #047857;
-  --accent-foreground: #ffffff;
-  --border: rgba(0, 0, 0, 0.08);
+  --muted-foreground: #526a73;
+  --accent: #dcf3e9;
+  --accent-foreground: #095c49;
+  --border: #d6e2df;
   --ring: #047857;
   --radius: 0.75rem;
   --primary: #047857;
@@ -21,35 +16,36 @@
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: #142e38;
   --input: transparent;
   --input-background: #f1f5f9;
 }
 
-/* Modo Escuro (.dark) - Premium do Figma */
+/* Tema escuro escolhido no aplicativo. */
 .dark {
-  --background: #0b111e;
-  --foreground: #f8fafc;
-  --card: #151f32;
+  color-scheme: dark;
+  --background: #0d1b25;
+  --foreground: #f4f7f6;
+  --card: #152834;
   --card-foreground: #e2e8f0;
-  --muted: #1e293b;
+  --muted: #203642;
   --muted-foreground: #94a3b8;
-  --accent: #34d399;
-  --accent-foreground: #f8fafc;
-  --border: rgba(255, 255, 255, 0.06);
+  --accent: #21463f;
+  --accent-foreground: #93efcd;
+  --border: #344b55;
   --ring: #34d399;
   --primary: #34d399;
-  --primary-foreground: #1e1b4b;
+  --primary-foreground: #0d2922;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --popover: #151f32;
-  --popover-foreground: #f8fafc;
-  --input: #1e293b;
-  --input-background: #1e293b;
+  --popover: #152834;
+  --popover-foreground: #f4f7f6;
+  --input: #203642;
+  --input-background: #203642;
 }
 
 /* Tailwind CSS v4 - Mapeamento de variaveis */
-@theme {
+@theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -67,6 +63,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-input: var(--input);
+  --color-input-background: var(--input-background);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

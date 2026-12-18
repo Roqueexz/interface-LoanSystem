@@ -32,6 +32,10 @@ const FORMAS_PAGAMENTO = [
 const PARCELAS_PRESETS = [1, 2, 3, 6, 10, 12];
 const JUROS_PRESETS = [0, 5, 10, 15];
 
+import Juros from "../../../services/Juros";
+import { adicionarMeses } from "../../../services/Utilitario";
+import { dataLocal } from "../../../hooks/useAgenda";
+
 function FormEmprestimo() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -50,64 +54,22 @@ function FormEmprestimo() {
     num_parcelas: 1,
     tipo_juros: "simples",
     juros: 0,
-    data_emprestimo: (() => {
-      const hoje = new Date();
-      hoje.setMinutes(hoje.getMinutes() - hoje.getTimezoneOffset());
-      return hoje.toISOString().split("T")[0];
-    })(),
-    data_devolucao: "",
+    data_emprestimo: dataLocal(),
     forma_pagamento: "",
   });
 
-  const [valorParcela, setValorParcela] = useState(0);
+
   const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
-    carregarClientes();
+    let ativo = true;
+    void ClienteRequests.obterListaDeClientes().then(lista => {
+      if (ativo && lista) setClientes(lista);
+    });
+    return () => { ativo = false; };
   }, []);
-
-  async function carregarClientes() {
-    const lista = await ClienteRequests.obterListaDeClientes();
-    if (lista) {
-      setClientes(lista);
-    }
-  }
-
-  useEffect(() => {
-    if (formData.valor_emprestimo <= 0 || formData.num_parcelas <= 0) return;
-
-    let total = formData.valor_emprestimo;
-
-    if (formData.tipo_juros === "simples") {
-      total = formData.valor_emprestimo * (1 + (formData.juros / 100) * formData.num_parcelas);
-    } else {
-      total = formData.valor_emprestimo * Math.pow(1 + formData.juros / 100, formData.num_parcelas);
-    }
-
-    const valorCalculado = Number((total / formData.num_parcelas).toFixed(2));
-    setValorParcela(valorCalculado);
-  }, [
-    formData.valor_emprestimo,
-    formData.num_parcelas,
-    formData.juros,
-    formData.tipo_juros,
-  ]);
-
-  useEffect(() => {
-    if (!formData.data_emprestimo) return;
-
-    const data = new Date(formData.data_emprestimo);
-    data.setMonth(data.getMonth() + Number(formData.num_parcelas));
-
-    const novaData = data.toISOString().split("T")[0];
-
-    if (novaData !== formData.data_devolucao) {
-      setFormData((prev) => ({
-        ...prev,
-        data_devolucao: novaData,
-      }));
-    }
-  }, [formData.data_emprestimo, formData.num_parcelas]);
+  const { valorParcela, ultimaParcela, total } = Juros.preverParcelas(formData.valor_emprestimo, formData.juros, formData.num_parcelas, formData.tipo_juros);
+  const devolucao = formData.data_emprestimo ? adicionarMeses(new Date(formData.data_emprestimo + 'T12:00:00'), formData.num_parcelas) : undefined;
 
   function handleChange(
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -139,10 +101,8 @@ function FormEmprestimo() {
       num_parcelas: formData.num_parcelas,
       tipo_juros: formData.tipo_juros,
       juros: formData.juros,
-      data_emprestimo: new Date(formData.data_emprestimo),
-      data_devolucao: formData.data_devolucao
-        ? new Date(formData.data_devolucao)
-        : undefined,
+      data_emprestimo: new Date(formData.data_emprestimo + 'T12:00:00'),
+      data_devolucao: devolucao,
       forma_pagamento: formData.forma_pagamento || undefined,
     };
 
@@ -186,11 +146,11 @@ function FormEmprestimo() {
     v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+    <div className="max-w-3xl mx-auto space-y-6">
       {/* HEADER */}
       <div className="flex items-center gap-3">
         <button
-          onClick={() => navigate("/emprestimos")}
+          aria-label="Voltar" onClick={() => navigate("/emprestimos")}
           className="p-2.5 rounded-xl hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft size={20} />
@@ -208,17 +168,9 @@ function FormEmprestimo() {
         <div className="bg-card rounded-2xl shadow-sm border border-border p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-border">
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-              <Users size={18} className="text-primary" /> 1. Cliente
+              <Users size={18} className="text-primary" /> Cliente
             </h2>
-            {clienteSelecionado && (
-              <button
-                type="button"
-                onClick={() => setModalClienteOpen(true)}
-                className="text-xs font-bold text-primary hover:underline"
-              >
-                Trocar Cliente
-              </button>
-            )}
+
           </div>
 
           {!clienteSelecionado ? (
@@ -231,9 +183,7 @@ function FormEmprestimo() {
                 <User size={24} />
               </div>
               <p className="font-bold text-foreground text-sm">Selecionar Cliente</p>
-              <p className="text-xs text-muted-foreground">
-                Clique para buscar e escolher o tomador do empréstimo
-              </p>
+
             </button>
           ) : (
             <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20 flex items-center justify-between gap-4">
@@ -276,7 +226,7 @@ function FormEmprestimo() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Valor Empréstimo */}
               <div>
-                <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+                <label htmlFor="valor_emprestimo" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                   Valor do Empréstimo (R$) *
                 </label>
                 <input
@@ -285,7 +235,7 @@ function FormEmprestimo() {
                   required
                   min="0.01"
                   step="0.01"
-                  name="valor_emprestimo"
+                  id="valor_emprestimo" name="valor_emprestimo"
                   value={formData.valor_emprestimo || ""}
                   onChange={handleChange}
                   className="w-full px-4 py-3 text-base bg-input-background border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
@@ -295,7 +245,7 @@ function FormEmprestimo() {
 
               {/* Número de Parcelas com presets */}
               <div>
-                <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+                <label htmlFor="num_parcelas" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                   Número de Parcelas *
                 </label>
                 <input
@@ -303,7 +253,7 @@ function FormEmprestimo() {
                   inputMode="numeric"
                   required
                   min={1}
-                  name="num_parcelas"
+                  id="num_parcelas" name="num_parcelas"
                   value={formData.num_parcelas}
                   onChange={handleChange}
                   className="w-full px-4 py-3 text-base bg-input-background border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
@@ -339,11 +289,11 @@ function FormEmprestimo() {
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+                <label htmlFor="tipo_juros" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                   Tipo de Juros
                 </label>
                 <select
-                  name="tipo_juros"
+                  id="tipo_juros" name="tipo_juros"
                   value={formData.tipo_juros}
                   onChange={handleChange}
                   className="w-full px-4 py-3 text-base bg-input-background border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
@@ -354,7 +304,7 @@ function FormEmprestimo() {
               </div>
 
               <div>
-                <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+                <label htmlFor="juros" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                   Taxa de Juros (% ao mês) *
                 </label>
                 <input
@@ -363,7 +313,7 @@ function FormEmprestimo() {
                   step="0.01"
                   min="0"
                   required
-                  name="juros"
+                  id="juros" name="juros"
                   value={formData.juros ?? ""}
                   onChange={handleChange}
                   className="w-full px-4 py-3 text-base bg-input-background border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
@@ -396,11 +346,12 @@ function FormEmprestimo() {
                 <p className="text-xl sm:text-2xl font-extrabold text-foreground mt-0.5">
                   {valorParcela > 0 ? formatarMoeda(valorParcela) : "R$ 0,00"}
                 </p>
+                {ultimaParcela !== valorParcela && <p className="text-xs text-muted-foreground">Última parcela de {formatarMoeda(ultimaParcela)}</p>}
               </div>
               <div className="text-right">
                 <p className="text-xs text-muted-foreground font-semibold">Total com Juros</p>
                 <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                  {valorParcela > 0 ? formatarMoeda(valorParcela * formData.num_parcelas) : "R$ 0,00"}
+                  {formatarMoeda(total)}
                 </p>
               </div>
             </div>
@@ -416,13 +367,13 @@ function FormEmprestimo() {
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+                <label htmlFor="data_emprestimo" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
                   Data do Empréstimo
                 </label>
                 <input
                   type="date"
                   required
-                  name="data_emprestimo"
+                  id="data_emprestimo" name="data_emprestimo"
                   value={formData.data_emprestimo}
                   onChange={handleChange}
                   className="w-full px-4 py-3 text-base bg-input-background border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
@@ -430,17 +381,11 @@ function FormEmprestimo() {
               </div>
 
               <div>
-                <label className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
-                  Devolução Estimada
+                <label htmlFor="devolucao" className="block mb-1.5 text-xs font-bold uppercase tracking-wider text-foreground">Devolução estimada
                 </label>
                 <input
                   type="text"
-                  readOnly
-                  value={
-                    formData.data_devolucao
-                      ? new Date(formData.data_devolucao).toLocaleDateString("pt-BR")
-                      : "..."
-                  }
+                  id="devolucao" readOnly value={devolucao?.toLocaleDateString("pt-BR") ?? ""}
                   className="w-full px-4 py-3 text-base bg-muted border border-border rounded-xl text-foreground cursor-default font-semibold"
                 />
               </div>

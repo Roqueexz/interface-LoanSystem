@@ -189,14 +189,14 @@ function ListagemCliente() {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         <SkeletonCardGrid count={6} />
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <div className="max-w-7xl mx-auto space-y-6">
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -207,8 +207,7 @@ function ListagemCliente() {
         </div>
         <button
           onClick={() => navigate("/clientes/novo")}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white shadow-lg transition-all active:scale-95 hover:opacity-95"
-          style={{ background: "linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)" }}
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-primary text-primary-foreground shadow-lg transition-all active:scale-95 hover:opacity-95"
         >
           <Plus size={18} />
           <span>Novo Cliente</span>
@@ -226,8 +225,9 @@ function ListagemCliente() {
           return (
             <button
               key={key}
+              aria-pressed={isSelected}
               onClick={() => setStatusFilter(isSelected ? "TODOS" : (key as typeof statusFilter))}
-              className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all ${
+              className={`min-w-0 px-2 py-3 sm:p-4 rounded-2xl border text-left transition-all ${
                 color === "emerald"
                   ? "bg-emerald-500/5 border-emerald-500/20 hover:border-emerald-500/40 text-emerald-700 dark:text-emerald-400"
                   : color === "red"
@@ -236,7 +236,7 @@ function ListagemCliente() {
               } ${isSelected ? "ring-2 ring-primary shadow-sm scale-[1.02]" : ""}`}
             >
               <p className="text-xl sm:text-2xl font-black">{count}</p>
-              <p className="text-xs font-bold mt-0.5 opacity-90">{label}</p>
+              <p className="text-xs font-bold mt-0.5 break-words">{label}</p>
             </button>
           );
         })}
@@ -249,7 +249,7 @@ function ListagemCliente() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nome, telefone, cidade ou UF..."
+            aria-label="Buscar clientes" placeholder="Nome, telefone ou cidade"
             className="w-full pl-10 pr-4 py-2.5 text-sm bg-card border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
           />
         </div>
@@ -404,11 +404,11 @@ function ListagemCliente() {
       {/* EMPTY STATE - BASE VAZIA (NENHUM CLIENTE CADASTRADO) */}
       {!loading && clientes.length === 0 && (
         <div className="bg-card rounded-3xl border border-border shadow-sm p-10 md:p-14 text-center space-y-5 max-w-xl mx-auto my-6">
-          <div className="w-20 h-20 rounded-3xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto shadow-inner">
+          <div className="w-20 h-20 rounded-3xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center mx-auto shadow-inner">
             <UserPlus size={40} className="animate-pulse" />
           </div>
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-300">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-300">
               <Sparkles size={14} /> Comece sua carteira
             </div>
             <h3 className="font-extrabold text-foreground text-xl md:text-2xl">
@@ -421,8 +421,7 @@ function ListagemCliente() {
           <div className="pt-2">
             <button
               onClick={() => navigate("/clientes/novo")}
-              className="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl text-sm font-bold text-white shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:scale-[1.02] active:scale-95 transition-all"
-              style={{ background: "linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)" }}
+              className="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl text-sm font-bold bg-primary text-primary-foreground shadow-lg shadow-teal-500/25 hover:shadow-teal-500/40 hover:scale-[1.02] active:scale-95 transition-all"
             >
               <UserPlus size={18} /> Novo Cliente
             </button>

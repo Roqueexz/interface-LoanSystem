@@ -1,15 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate, Link } from "react-router-dom";
 import { Mail, Lock, LogIn, Loader2, AlertCircle, Eye, EyeOff } from "lucide-react";
 import AuthRequests from "../../../fetch/AuthRequests";
-import { APP_ROUTES } from "../../../appConfig";
 
 interface FormLoginProps {
   onLoginSuccess: () => void;
 }
 
 function FormLogin({ onLoginSuccess }: FormLoginProps) {
-  const navigate = useNavigate();
   
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -35,8 +32,7 @@ function FormLogin({ onLoginSuccess }: FormLoginProps) {
       }
 
       onLoginSuccess();
-      navigate(APP_ROUTES.ROUTE_INICIO);
-    } catch (error) {
+    } catch {
       setErro("Não foi possível conectar ao servidor. Tente novamente.");
     } finally {
       setCarregando(false);
@@ -45,13 +41,10 @@ function FormLogin({ onLoginSuccess }: FormLoginProps) {
 
   return (
     <div className="w-full bg-card border border-border rounded-2xl p-6 sm:p-8 shadow-sm">
-      <div className="hidden lg:block mb-6">
-        <h1 className="text-xl font-bold tracking-tight">Bem-vindo de volta</h1>
-        <p className="text-sm text-muted-foreground mt-1">Entre na sua conta para continuar.</p>
-      </div>
+      <h1 className="mb-6 text-2xl font-bold tracking-tight">Entrar na conta</h1>
 
       {erro && (
-        <div className="flex items-start gap-3 bg-destructive/10 text-destructive p-3.5 rounded-xl mb-5 border border-destructive/20">
+        <div role="alert" className="flex items-start gap-3 bg-destructive/10 text-destructive p-3.5 rounded-xl mb-5 border border-destructive/20">
           <AlertCircle size={18} className="shrink-0 mt-0.5" />
           <p className="text-sm font-medium leading-snug">{erro}</p>
         </div>
@@ -59,13 +52,13 @@ function FormLogin({ onLoginSuccess }: FormLoginProps) {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block mb-1.5 text-sm font-medium">E-mail</label>
+          <label htmlFor="login-email" className="block mb-1.5 text-sm font-medium">E-mail</label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground">
               <Mail size={18} />
             </div>
             <input
-              type="email"
+              id="login-email" type="email"
               required
               autoComplete="email"
               value={email}
@@ -80,13 +73,13 @@ function FormLogin({ onLoginSuccess }: FormLoginProps) {
         </div>
 
         <div>
-          <label className="block mb-1.5 text-sm font-medium">Senha</label>
+          <label htmlFor="login-senha" className="block mb-1.5 text-sm font-medium">Senha</label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground">
               <Lock size={18} />
             </div>
             <input
-              type={mostrarSenha ? 'text' : 'password'}
+              id="login-senha" type={mostrarSenha ? 'text' : 'password'}
               required
               autoComplete="current-password"
               value={senha}
@@ -126,16 +119,10 @@ function FormLogin({ onLoginSuccess }: FormLoginProps) {
           )}
         </button>
 
-        <p className="text-center text-xs text-muted-foreground pt-2">
-          Ao entrar, você concorda com o uso responsável dos dados dos seus clientes.
-        </p>
+
       </form>
 
-      <div className="mt-6 pt-6 border-t border-border text-center">
-        <Link to={APP_ROUTES.ROUTE_LANDING} className="text-sm text-muted-foreground hover:text-foreground">
-          ← Voltar para a página inicial
-        </Link>
-      </div>
+
     </div>
   );
 }

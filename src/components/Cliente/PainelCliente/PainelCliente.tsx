@@ -20,32 +20,19 @@ function PainelCliente({ id_cliente }: Props) {
   const [refreshKey, setRefreshKey] = useState(0);
 
   const handleRefresh = () => {
+    setLoading(true);
     setRefreshKey((prev) => prev + 1);
   };
 
-  async function carregarResumo() {
-    setLoading(true);
-    setErro("");
-
-    try {
-      const dados = await ResumoRequests.obterResumoCliente(id_cliente);
-      if (dados) {
-        setResumo(dados);
-      } else {
-        setErro("Erro ao carregar resumo do cliente.");
-      }
-    } catch (err) {
-      console.error(err);
-      setErro("Erro inesperado ao carregar dados.");
-    }
-
-    setLoading(false);
-  }
-
   useEffect(() => {
-    if (id_cliente) {
-      carregarResumo();
-    }
+    let ativo = true;
+    void ResumoRequests.obterResumoCliente(id_cliente).then(dados => {
+      if (!ativo) return;
+      setResumo(dados ?? null);
+      setErro(dados ? '' : 'Não foi possível carregar este cliente.');
+      setLoading(false);
+    });
+    return () => { ativo = false; };
   }, [id_cliente, refreshKey]);
 
   const formatarMoeda = (v: number) =>
@@ -72,7 +59,7 @@ function PainelCliente({ id_cliente }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-foreground">Resumo Financeiro</h2>
+        <header className="page-title"><p>Cliente</p><h1>{resumo.cliente.nome_cliente} {resumo.cliente.sobrenome_cliente}</h1><div className="mt-2 text-sm text-muted-foreground">{[resumo.cliente.telefone, resumo.cliente.cidade, resumo.cliente.estado].filter(Boolean).join(" · ")}</div></header>
         <button
           onClick={() => navigate(`/editar-cliente/${id_cliente}`)}
           className="inline-flex items-center gap-2 text-sm bg-primary text-primary-foreground hover:opacity-90 px-4 py-2 rounded-xl font-medium transition-all"
@@ -84,7 +71,7 @@ function PainelCliente({ id_cliente }: Props) {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-card rounded-xl shadow-sm border border-border p-4">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Total Emprestado</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Capital em contratos ativos</p>
           <p className="text-xl font-bold text-primary mt-1">
             {formatarMoeda(resumo.totais.total_emprestado)}
           </p>
@@ -114,11 +101,10 @@ function PainelCliente({ id_cliente }: Props) {
 
       <EmprestimosDoCliente 
         id_cliente={id_cliente} 
-        onRefresh={handleRefresh}
+        emprestimos={resumo.emprestimos}
       />
       
-      <ParcelasDoCliente 
-        id_cliente={id_cliente} 
+      <ParcelasDoCliente emprestimos={resumo.emprestimos}
         onRefresh={handleRefresh}
       />
     </div>

@@ -93,7 +93,7 @@ function DetalhesEmprestimo({ id_emprestimo, refreshTrigger }: DetalhesEmprestim
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto">
         <SkeletonDetalhes />
       </div>
     );
@@ -148,7 +148,7 @@ function DetalhesEmprestimo({ id_emprestimo, refreshTrigger }: DetalhesEmprestim
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6">
       {/* ACTION BAR MOBILE-FIRST */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-card p-4 rounded-2xl border border-border shadow-sm">
         <button

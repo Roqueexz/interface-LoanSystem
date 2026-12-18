@@ -1,12 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
+import './services/instalacao';
 import App from './App.tsx';
 import ToastProvider from './ui/Toast/ToastProvider.tsx';
 import { ThemeProvider } from './context/ThemeContext.tsx';
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js'); });
+  window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js').catch(() => console.warn('Instalação offline indisponível.')); });
 }
 
 createRoot(document.getElementById('root')!).render(

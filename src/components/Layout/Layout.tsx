@@ -1,142 +1,112 @@
-import type { ReactNode } from "react";
-import { useState, useEffect, useRef } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { LogOut } from "lucide-react";
-import AuthRequests from "../../fetch/AuthRequests";
-import Navegacao from "../Navegacao/Navegacao";
-import Rodape from "../Rodape/Rodape";
-import TemaToggle from "../../ui/Tema/TemaToggle";
-import ModalConfirmacao from "../../ui/Modal/ModalConfirmacao";
-import { useToast } from "../../hooks/useToast";
+import { useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import {
+  Vault,
+  LayoutDashboard,
+  Users,
+  CalendarDays,
+  HandCoins,
+  Bell,
+  CircleUserRound,
+  Sun,
+  Moon,
+  WifiOff,
+} from 'lucide-react';
+import { useApiStatus } from '../../context/ApiStatusContext';
+import { useTheme } from '../../context/ThemeContext';
 
-import { useApiStatus } from "../../context/ApiStatusContext";
-import { WifiOff, RefreshCw } from "lucide-react";
+const principal = [
+  { to: '/inicio', label: 'Início', Icon: LayoutDashboard },
+  { to: '/caixa', label: 'Cofre', Icon: Vault },
+  { to: '/clientes', label: 'Clientes', Icon: Users },
+  { to: '/emprestimos', label: 'Empréstimos', Icon: HandCoins },
+  { to: '/calendario', label: 'Agenda', Icon: CalendarDays },
+];
+const conta = [
+  { to: '/notificacoes', label: 'Notificações', Icon: Bell },
+  { to: '/perfil', label: 'Perfil', Icon: CircleUserRound },
+];
 
-type Props = {
-  children: ReactNode;
-};
-
-function Layout({ children }: Props) {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const toast = useToast();
+export default function Layout({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const { theme, toggleTheme } = useTheme();
   const { apiOffline, verificarConexao } = useApiStatus();
-  const [verificandoApi, setVerificandoApi] = useState(false);
-
-  const prevChildrenRef = useRef<ReactNode>(children);
-  const [displayChildren, setDisplayChildren] = useState<ReactNode>(children);
-  const [modalLogoutOpen, setModalLogoutOpen] = useState(false);
-
-  const handleTentarReconectar = async () => {
-    setVerificandoApi(true);
-    await verificarConexao();
-    setVerificandoApi(false);
-  };
-
-  useEffect(() => {
-    const previous = prevChildrenRef.current;
-    setDisplayChildren(previous);
-
-    const timer = requestAnimationFrame(() => {
-      setDisplayChildren(children);
-      prevChildrenRef.current = children;
-    });
-
-    return () => cancelAnimationFrame(timer);
-  }, [children, location.key]);
-
-  const nome = localStorage.getItem("nome") || "Usuário";
-  const iniciais = nome
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
-  const handleLogout = () => {
-    setModalLogoutOpen(true);
-  };
-
-  const confirmarLogout = () => {
-    try {
-      AuthRequests.removeToken();
-      toast.success('👋 Até logo!');
-      navigate("/login");
-    } catch (error) {
-      toast.error('❌ Erro ao sair do sistema. Tente novamente.');
-      console.error('[Layout] Erro no logout:', error);
-    } finally {
-      setModalLogoutOpen(false);
-    }
-  };
-
+  const [verificando, setVerificando] = useState(false);
+  function link({ to, label, Icon }: (typeof principal)[number]) {
+    const ativo =
+      pathname === to ||
+      pathname.startsWith(to + '/') ||
+      (to === '/clientes' && pathname.startsWith('/editar-cliente/')) ||
+      (to === '/emprestimos' && pathname.startsWith('/editar-emprestimo/'));
+    return (
+      <Link key={to} to={to} aria-label={label} aria-current={ativo ? 'page' : undefined}>
+        <Icon size={20} aria-hidden="true" />
+        <span>{label}</span>
+      </Link>
+    );
+  }
+  const marca = (
+    <Link to="/inicio" className="brand">
+      <span>
+        <Vault size={23} />
+      </span>
+      LoanSystem
+    </Link>
+  );
+  const tema = (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'}
+    >
+      {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
+      <span>Aparência</span>
+    </button>
+  );
   return (
-    <div className="min-h-screen w-full flex flex-col bg-background text-foreground transition-colors duration-300">
-      {apiOffline && (
-        <div className="bg-rose-600 text-white px-4 py-2 text-xs sm:text-sm font-semibold flex items-center justify-between shadow-md transition-all">
-          <div className="flex items-center gap-2">
-            <WifiOff size={16} className="animate-pulse" />
-            <span>🔴 Servidor offline — tentando reconectar...</span>
-          </div>
-          <button
-            onClick={handleTentarReconectar}
-            disabled={verificandoApi}
-            className="bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-lg font-medium transition-colors flex items-center gap-1.5 active:scale-95 disabled:opacity-50"
-          >
-            <RefreshCw size={14} className={verificandoApi ? "animate-spin" : ""} />
-            <span>{verificandoApi ? "Verificando..." : "Tentar agora"}</span>
-          </button>
-        </div>
-      )}
-
-      <Navegacao />
-
-      <main className="flex-1 w-full bg-background pb-20 md:pb-0">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-6 bg-background">
-          <div className="hidden md:flex justify-end items-center gap-3 mb-4">
-            <TemaToggle />
-
+    <div className="app-shell">
+      <a href="#conteudo" className="skip-link">
+        Ir para o conteúdo
+      </a>
+      <aside className="rail">
+        {marca}
+        <nav aria-label="Principal">{principal.map(link)}</nav>
+        <nav className="rail-account" aria-label="Conta">
+          {conta.map(link)}
+          {tema}
+        </nav>
+      </aside>
+      <header className="mobile-bar">
+        {marca}
+        <nav aria-label="Conta">
+          {tema}
+          {conta.map(link)}
+        </nav>
+      </header>
+      <main id="conteudo" className="app-main" tabIndex={-1}>
+        {apiOffline && (
+          <div className="notice" role="status">
+            <WifiOff size={18} /> Servidor indisponível.{' '}
             <button
-              onClick={() => navigate("/perfil")}
-              className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl hover:bg-muted transition-colors"
-              aria-label="Ir para perfil"
+              disabled={verificando}
+              onClick={async () => {
+                setVerificando(true);
+                try {
+                  await verificarConexao();
+                } finally {
+                  setVerificando(false);
+                }
+              }}
             >
-              <div className="avatar avatar-sm">{iniciais || "U"}</div>
-              <span className="text-sm font-semibold text-foreground hidden sm:block">
-                {nome}
-              </span>
-            </button>
-
-            <button
-              onClick={handleLogout}
-              className="p-2 rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-              title="Sair"
-            >
-              <LogOut size={18} />
+              {verificando ? 'Verificando…' : 'Reconectar'}
             </button>
           </div>
-
-          <div className="transition-opacity duration-150">
-            {displayChildren}
-          </div>
-        </div>
+        )}
+        {children}
       </main>
-
-      <Rodape />
-
-      {/* Modal de Confirmacao para Logout */}
-      <ModalConfirmacao
-        isOpen={modalLogoutOpen}
-        onClose={() => setModalLogoutOpen(false)}
-        onConfirm={confirmarLogout}
-        title="Sair do Sistema"
-        message="Tem certeza que deseja sair? Você será redirecionado para a tela de login."
-        confirmText="Sair"
-        cancelText="Cancelar"
-        variant="warning"
-      />
+      <nav className="mobile-nav" aria-label="Principal">
+        {principal.map(link)}
+      </nav>
     </div>
   );
 }
-
-export default Layout;

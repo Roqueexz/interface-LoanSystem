@@ -290,14 +290,14 @@ function ListagemEmprestimo() {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         <SkeletonLista itens={4} />
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <div className="max-w-7xl mx-auto space-y-6">
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -311,8 +311,7 @@ function ListagemEmprestimo() {
 
         <button
           onClick={() => navigate("/emprestimos/novo")}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white shadow-lg transition-all active:scale-95 hover:opacity-95"
-          style={{ background: "linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)" }}
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-primary text-primary-foreground shadow-lg transition-all active:scale-95 hover:opacity-95"
         >
           <Plus size={18} />
           <span>Novo Empréstimo</span>
@@ -322,28 +321,28 @@ function ListagemEmprestimo() {
       {/* TOP NAVIGATION TABS (ATIVOS VS HISTÓRICO DE LIQUIDADOS) */}
       <div className="flex border-b border-border bg-card p-1.5 rounded-2xl gap-2 shadow-sm">
         <button
-          onClick={() => setAbaAtiva("ATIVOS")}
-          className={`flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 ${abaAtiva === "ATIVOS"
+          aria-pressed={abaAtiva === "ATIVOS"} onClick={() => setAbaAtiva("ATIVOS")}
+          className={`min-w-0 flex-1 py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 ${abaAtiva === "ATIVOS"
               ? "bg-primary text-primary-foreground shadow-md"
               : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
             }`}
         >
           <Briefcase size={16} />
-          <span>Empréstimos Ativos</span>
+          <span>Ativos</span>
           <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-card/20 border border-current">
             {emprestimos.filter((e) => !isEmprestimoQuitado(e)).length}
           </span>
         </button>
 
         <button
-          onClick={() => setAbaAtiva("HISTORICO")}
-          className={`flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 ${abaAtiva === "HISTORICO"
+          aria-pressed={abaAtiva === "HISTORICO"} onClick={() => setAbaAtiva("HISTORICO")}
+          className={`min-w-0 flex-1 py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 ${abaAtiva === "HISTORICO"
               ? "bg-emerald-600 text-white shadow-md"
               : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
             }`}
         >
           <History size={16} />
-          <span>Histórico (Liquidados)</span>
+          <span>Quitados</span>
           <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-white/20 border border-current">
             {emprestimos.filter((e) => isEmprestimoQuitado(e)).length}
           </span>
@@ -363,7 +362,7 @@ function ListagemEmprestimo() {
               <button
                 key={item.key}
                 onClick={() => setFiltroStatus(isSelected ? "TODOS" : (item.key as typeof filtroStatus))}
-                className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all ${item.color === "emerald"
+                className={`min-w-0 px-2 py-3 sm:p-4 rounded-2xl border text-left transition-all ${item.color === "emerald"
                     ? "bg-emerald-500/5 border-emerald-500/20 hover:border-emerald-500/40 text-emerald-700 dark:text-emerald-400"
                     : item.color === "amber"
                       ? "bg-amber-500/5 border-amber-500/20 hover:border-amber-500/40 text-amber-700 dark:text-amber-400"
@@ -371,7 +370,7 @@ function ListagemEmprestimo() {
                   } ${isSelected ? "ring-2 ring-primary shadow-sm scale-[1.02]" : ""}`}
               >
                 <p className="text-xl sm:text-2xl font-black">{item.count}</p>
-                <p className="text-xs font-bold mt-0.5 opacity-90">{item.label}</p>
+                <p className="text-xs font-bold mt-0.5 break-words">{item.label}</p>
               </button>
             );
           })}
@@ -634,8 +633,7 @@ function ListagemEmprestimo() {
           {abaAtiva === "ATIVOS" && (
             <button
               onClick={() => navigate("/emprestimos/novo")}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white shadow-md hover:opacity-90 transition-all"
-              style={{ background: "linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)" }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-primary text-primary-foreground shadow-md hover:opacity-90 transition-all"
             >
               <Plus size={16} /> Novo Empréstimo
             </button>
